@@ -5565,6 +5565,441 @@ body:has(> .undo-bar) .toast {
   color: #0b0b0d;
 }
 
+/* Welcome tutorial (js/tutorial.js): the recap's full-screen slides, with
+   practice cards for logging a set, a food and a check-in. */
+
+.help-button {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-muted);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tutorial-plain {
+  --tile: #0b0b0d;
+  --tile-accent: #ffffff;
+}
+
+.tutorial-skip {
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: rgb(255 255 255 / 85%);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tutorial-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tutorial-body.practice {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.tutorial-brand {
+  font-size: 3.2rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.tutorial-stripes {
+  display: flex;
+  gap: 8px;
+}
+
+.tutorial-stripes span {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tile-accent);
+}
+
+.tutorial-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 26px;
+  background: rgb(0 0 0 / 30%);
+  color: var(--tile-accent);
+}
+
+.tutorial-icon.done {
+  border-radius: 50%;
+  background: var(--streak);
+  color: #0b0b0d;
+}
+
+.tutorial-svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.tutorial-kicker {
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tile-accent);
+}
+
+.tutorial-title {
+  margin: 0;
+  padding: 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.tutorial-title.small {
+  font-size: 1.6rem;
+}
+
+.tutorial-text {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 90%);
+}
+
+.tutorial-warning {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.tutorial-badge {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 35%);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 85%);
+}
+
+.tutorial-hint {
+  margin: 0;
+  min-height: 2.9em;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.tutorial-hint.complete {
+  color: var(--streak);
+}
+
+.tutorial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  background: rgb(0 0 0 / 35%);
+}
+
+.tutorial-card strong {
+  font-size: 1.05rem;
+}
+
+.tutorial-card-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 80%);
+}
+
+.tutorial-card-label.accent {
+  color: var(--tile-accent);
+}
+
+.tutorial-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tutorial-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tutorial-row-text span {
+  font-size: 0.88rem;
+  color: rgb(255 255 255 / 80%);
+}
+
+.tutorial-action,
+.tutorial-check-in {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 14px;
+  background: var(--tile-accent);
+  color: #0b0b0d;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tutorial-action.end {
+  background: #ffffff;
+}
+
+.tutorial-action:disabled,
+.tutorial-check-in:disabled {
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.tutorial-added {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 10%);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 80%);
+}
+
+.tutorial-set {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+}
+
+.tutorial-set.running {
+  outline: 2px solid var(--tile-accent);
+}
+
+.tutorial-set.done {
+  background: var(--done-soft);
+}
+
+.tutorial-set-number {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--surface-raised);
+  font-weight: 800;
+}
+
+.tutorial-set-number.done {
+  background: var(--streak);
+  color: #0b0b0d;
+}
+
+.tutorial-field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgb(255 255 255 / 80%);
+}
+
+.tutorial-field input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.tutorial-field input:disabled {
+  opacity: 0.8;
+}
+
+.tutorial-rest {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 30%);
+  font-weight: 700;
+}
+
+.tutorial-rest span {
+  color: var(--tile-accent);
+}
+
+.tutorial-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tutorial-totals strong {
+  font-size: 1.5rem;
+}
+
+.tutorial-food-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tutorial-food {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 14px;
+  background: var(--surface-raised);
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tutorial-food-calories {
+  flex-shrink: 0;
+  font-weight: 800;
+  color: var(--tile-accent);
+}
+
+.tutorial-rpe-name {
+  font-weight: 800;
+  color: var(--rpe);
+}
+
+.tutorial-rpe-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tutorial-rpe {
+  min-height: 44px;
+  border: none;
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tutorial-rpe[aria-pressed="true"] {
+  background: var(--rpe);
+  color: #0b0b0d;
+}
+
+.tutorial-rpe:disabled {
+  cursor: default;
+}
+
+.tutorial-rpe-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: rgb(255 255 255 / 80%);
+}
+
+.tutorial-check-in {
+  min-height: 50px;
+  background: #ffffff;
+}
+
+.tutorial-week {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tutorial-week span {
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgb(255 255 255 / 20%);
+  border-radius: 50%;
+}
+
+.tutorial-week span.today {
+  border: 2px dashed var(--streak);
+}
+
+.tutorial-week span.checked {
+  border-style: solid;
+  background: var(--streak);
+}
+
+.tutorial-deleted {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tutorial-deleted li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgb(255 255 255 / 85%);
+  overflow-wrap: anywhere;
+}
+
+.tutorial-deleted .tutorial-svg {
+  color: var(--streak);
+}
+
+.recap-next.locked:disabled {
+  background: rgb(255 255 255 / 14%);
+  color: rgb(255 255 255 / 85%);
+  cursor: default;
+}
+
 /* Calories in vs. out on the Calories page */
 
 .balance-card {

@@ -34,6 +34,8 @@ const Store = (() => {
     tabBarColor: "workoutTracker.tabBarColor",
     // The Sunday of the last week whose recap opened by itself, so it pops up once.
     recapShownWeek: "workoutTracker.recapShownWeek",
+    // true once the welcome tutorial has opened, so it opens by itself only once.
+    tutorialSeen: "workoutTracker.tutorialSeen",
   };
 
   // A missing key means a typo or an outdated copy of this file; fail loudly

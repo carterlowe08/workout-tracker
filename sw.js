@@ -5,7 +5,7 @@
 //
 // scripts/deploy.sh replaces VERSION with the project commit. Each version
 // keeps its own copy, so files from two versions are never mixed.
-const VERSION = "bb3d8eb";
+const VERSION = "37064d7";
 const APP_CACHE = `sisu-app-${VERSION}`;
 const FONT_CACHE = "sisu-fonts";
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
@@ -72,6 +72,8 @@ const FILES = [
   "js/tabBarColor.js",
   "js/theme.js",
   "js/tileColors.js",
+  "js/tutorial.js",
+  "js/tutorialLogic.js",
   "js/ui.js",
   "js/undo.js",
   "js/units.js",
