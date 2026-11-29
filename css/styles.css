@@ -3453,30 +3453,6 @@ input[type="range"] {
   color: #fff;
 }
 
-/* End-of-workout note sheet: one exercise at a time. */
-.sheet.note-sheet h2 {
-  margin: 0;
-  font-size: 1.2rem;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text);
-}
-
-.note-sheet-step {
-  margin: 0 0 4px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.note-sheet textarea {
-  display: block;
-  width: 100%;
-  min-height: 80px;
-  margin: 10px 0 14px;
-  box-sizing: border-box;
-}
-
 /* End-of-workout RPE sheet: 10 at the top down to 1, each with a description. */
 
 .rpe-sheet {
@@ -3545,6 +3521,40 @@ input[type="range"] {
 .rpe-option[aria-pressed="true"] {
   background: var(--rpe-tile);
   outline: 2px solid var(--rpe);
+}
+
+/* Optional notes under the RPE choices, one box per exercise. */
+.workout-notes {
+  margin: 14px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.sheet .workout-notes h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+
+.workout-notes-list {
+  display: grid;
+  gap: 12px;
+}
+
+.workout-note {
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.workout-note textarea {
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  font-weight: 400;
 }
 
 /* Set RPE picker: 6–10 in one row, reps left under each number. */

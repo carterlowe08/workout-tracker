@@ -888,6 +888,24 @@ const WorkoutLogic = (() => {
     return [...new Set(finished.map((exercise) => exercise.name))];
   }
 
+  // Finished sets at 0 on a lift done with a bar, where the bar's own weight
+  // was likely forgotten. barTypeOf(name) gives the bar type, or null for no bar.
+  // Returns [{ exercise, set, barType }].
+  function setsMissingTheBar(exercises, barTypeOf) {
+    return exercises.flatMap((exercise) => {
+      const barType = barTypeOf(exercise.name);
+      if (!barType) {
+        return [];
+      }
+      return exercise.sets.filter((set) => set.done && set.weight === 0).map((set) => ({ exercise, set, barType }));
+    });
+  }
+
+  // A check-in's RPE is the day's RPE: workouts saved that day take it.
+  function withDayRpe(workouts, dateKey, rpe) {
+    return workouts.map((workout) => (workout.date === dateKey && workout.rpe !== rpe ? { ...workout, rpe } : workout));
+  }
+
   // ----- Rest time per exercise -----
   const MIN_REST_SECONDS = 15;
   const MAX_REST_SECONDS = 600;
@@ -1240,6 +1258,8 @@ const WorkoutLogic = (() => {
     exerciseNote,
     withExerciseNote,
     exercisesToNote,
+    setsMissingTheBar,
+    withDayRpe,
     MAX_REST_SECONDS,
     clampRestSeconds,
     restSecondsFor,

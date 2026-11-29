@@ -279,6 +279,10 @@
     if (!saveCheckIns({ ...checkIns, [today]: { rpe, note: noteInput.value.trim() } })) {
       return;
     }
+    // The check-in is the day's RPE, so workouts saved today follow it.
+    if (!Store.write(KEYS.workouts, WorkoutLogic.withDayRpe(Store.read(KEYS.workouts, []), today, rpe))) {
+      UI.showSaveError();
+    }
     Undo.dismiss(); // Undoing a delete now could replace this new check-in.
     editing = false;
     renderAll();

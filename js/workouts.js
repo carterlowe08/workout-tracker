@@ -537,33 +537,37 @@
   }
 
   // Asks for the workout's RPE once per workout and saves it as today's check-in.
-  async function askWorkoutRpe() {
+  // One sheet: how hard was it, and optional notes for next time.
+  async function askEndOfWorkoutQuestions() {
     draft.rpeAsked = true;
     saveDraft();
     const load = WorkoutLogic.workoutLoad(draft.exercises);
     const minutes = WorkoutLogic.workoutMinutes(draft.exercises, Date.now());
-    const rpe = await RpeCheckIn.ask(
+    const names = WorkoutLogic.exercisesToNote(WorkoutLogic.finishedExercises(draft.exercises));
+    const { rpe, notes } = await RpeCheckIn.ask(
       `Workout done · ${minutes} min · ${Units.format(load, { whole: true })}`,
+      names.map((name) => ({ name, note: ExerciseNotes.textFor(name) })),
     );
-    if (rpe === null) {
-      return;
+    const saved = [];
+    if (rpe !== null) {
+      if (!RpeCheckIn.saveToday(rpe)) {
+        UI.showSaveError();
+      } else {
+        // saveToday gave today's saved workouts this RPE too.
+        savedWorkouts = Store.read(KEYS.workouts, []);
+        renderSaved();
+        draft.rpe = rpe;
+        saveDraft();
+        saved.push(`RPE ${rpe} saved · streak updated`);
+      }
     }
-    if (!RpeCheckIn.saveToday(rpe)) {
-      UI.showSaveError();
-      return;
+    const noteCount = notes.filter(({ name, text }) => ExerciseNotes.save(name, text) && text).length;
+    if (noteCount > 0) {
+      saved.push(`${UI.plural(noteCount, "note")} saved`);
     }
-    draft.rpe = rpe;
-    saveDraft();
-    UI.showToast(`RPE ${rpe} saved · streak updated`);
-  }
-
-  // How hard was it, then whether to leave notes for next time.
-  async function askEndOfWorkoutQuestions() {
-    await askWorkoutRpe();
-    const savedCount = await ExerciseNotes.askForWorkout(WorkoutLogic.exercisesToNote(WorkoutLogic.finishedExercises(draft.exercises)));
     renderDraft();
-    if (savedCount > 0) {
-      UI.showToast(`Saved ${UI.plural(savedCount, "note")} for next time`);
+    if (saved.length > 0) {
+      UI.showToast(saved.join(" · "));
     }
   }
 
@@ -1427,6 +1431,31 @@
     return null;
   }
 
+  // A barbell set left at 0 probably means the bar's own weight was forgotten:
+  // ask once, and count the bar if they say so.
+  async function askToCountTheBar() {
+    const missing = WorkoutLogic.setsMissingTheBar(draft.exercises, barTypeFor);
+    if (missing.length === 0) {
+      return;
+    }
+    const barWeights = [...new Set(missing.map((item) => PlateCalculator.barPounds(item.barType)))];
+    const names = [...new Set(missing.map((item) => item.exercise.name))];
+    const sets = missing.length === 1 ? `${names[0]} has a set` : `${names.join(", ")} ${names.length === 1 ? "has" : "have"} ${missing.length} sets`;
+    const barText = barWeights.length === 1 ? `The bar alone is ${Units.format(barWeights[0])}.` : "The bar has its own weight.";
+    const countIt = await UI.ask(`${sets} at 0 ${Units.current()}. ${barText} Count the bar?`, {
+      confirmLabel: barWeights.length === 1 ? `Count ${Units.format(barWeights[0])}` : "Count the bar",
+      cancelLabel: "Keep 0",
+    });
+    if (!countIt) {
+      return;
+    }
+    for (const { set, barType } of missing) {
+      set.weight = PlateCalculator.barPounds(barType);
+    }
+    saveDraft();
+    renderDraft();
+  }
+
   async function saveWorkout() {
     const sets = countSets();
     if (sets.done === 0) {
@@ -1444,6 +1473,7 @@
     if (unfinished > 0 && !(await UI.ask(unfinishedMessage, { confirmLabel: "Save anyway" }))) {
       return;
     }
+    await askToCountTheBar();
     // Workouts saved without ending every set haven't been asked for an RPE yet.
     if (!draft.rpeAsked) {
       await askEndOfWorkoutQuestions();

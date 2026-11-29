@@ -375,5 +375,11 @@ const PlateCalculator = (() => {
     }
   }
 
-  return { open };
+  // The bar's weight in pounds (the user's own setting, or the usual 45 lb / 20 kg).
+  function barPounds(type) {
+    const unit = Units.current();
+    return Math.round(Units.toPounds(barWeight(type, unit), unit) * 100) / 100;
+  }
+
+  return { open, barPounds };
 })();
