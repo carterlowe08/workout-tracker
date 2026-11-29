@@ -173,8 +173,9 @@
     byId("goals-card").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  function savePlan(event) {
-    event.preventDefault();
+  // Reads the goal boxes and shows the first problem, or clears it.
+  // Returns the goals, or null if a box is out of range.
+  function readGoals() {
     const goals = {};
     let firstError = "";
     for (const [name, field] of Object.entries(goalFields)) {
@@ -184,7 +185,13 @@
       }
     }
     goalsError.textContent = firstError;
-    if (firstError) {
+    return firstError ? null : goals;
+  }
+
+  function savePlan(event) {
+    event.preventDefault();
+    const goals = readGoals();
+    if (!goals) {
       return;
     }
     if (!Store.write(KEYS.nutritionGoals, goals)) {
@@ -240,7 +247,35 @@
     );
   }
 
+  // Once a message shows, it updates as you type, and clears when the box is fixed.
+  function recheckAnswer(name) {
+    const errorId = errorElements[name];
+    const sharing = Object.keys(errorElements).filter((other) => errorElements[other] === errorId);
+    const problem = sharing.find((other) => {
+      const field = answerFields[other];
+      return readNumber(field.input, field.min, field.max) === null;
+    });
+    byId(errorId).textContent = problem ? answerFields[problem].message : "";
+  }
+  for (const [name, field] of Object.entries(answerFields)) {
+    byId(field.input).addEventListener("input", () => {
+      if (byId(errorElements[name]).textContent) {
+        recheckAnswer(name);
+      }
+    });
+  }
+  planForm.querySelectorAll('input[name="sex"]').forEach((input) => {
+    input.addEventListener("change", () => {
+      byId("sex-error").textContent = "";
+    });
+  });
+
   planForm.addEventListener("submit", suggestPlan);
   goalsForm.addEventListener("submit", savePlan);
-  goalsForm.addEventListener("input", updateMacroCheck);
+  goalsForm.addEventListener("input", () => {
+    updateMacroCheck();
+    if (goalsError.textContent) {
+      readGoals();
+    }
+  });
 })();

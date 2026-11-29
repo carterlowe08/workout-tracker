@@ -37,6 +37,8 @@
         return "Same as the week before";
       case "new":
         return "Nothing logged the week before";
+      case "nothing":
+        return "Nothing logged either week";
       default:
         return null;
     }
@@ -169,7 +171,9 @@
           el("span", { class: "recap-kicker" }, `${index + 1} of ${SLIDES.length} · ${slide.title}`),
           el("span", { class: "recap-number" }, slide.value),
           el("span", { class: "recap-unit" }, slide.unitText),
-          slide.change ? el("span", { class: "recap-change" }, slide.change) : null,
+          slide.change
+            ? el("span", { class: `recap-change${slide.value === "0" ? " quiet" : ""}` }, slide.change)
+            : null,
           slide.bars ? bars(slide) : null,
           slide.records ? recordList(slide.records) : null,
         ),

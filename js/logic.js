@@ -668,12 +668,16 @@ const WorkoutLogic = (() => {
   }
 
   // How a number moved from the week before: { direction, amount }.
-  // direction is "up", "down", "same", "new" (the week before was 0) or
-  // "none" (either week has no value, like an RPE never logged). amount is
-  // a whole percent with percent: true, otherwise the difference.
+  // direction is "up", "down", "same", "new" (the week before was 0),
+  // "nothing" (both weeks were 0) or "none" (either week has no value, like an
+  // RPE never logged). amount is a whole percent with percent: true,
+  // otherwise the difference.
   function weekChange(current, previous, { percent = false } = {}) {
     if (current === null || previous === null) {
       return { direction: "none", amount: 0 };
+    }
+    if (current === 0 && previous === 0) {
+      return { direction: "nothing", amount: 0 };
     }
     if (current === previous) {
       return { direction: "same", amount: 0 };

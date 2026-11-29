@@ -343,7 +343,7 @@ const PlateCalculator = (() => {
     renderWarmups(target, bar);
     const { plates, total } = WorkoutLogic.platesPerSide(target, bar, PLATE_SIZES[unit]);
     draw(plates);
-    const perSide = plates.length > 0 ? plates.map(formatPlate).join(" + ") : "nothing, just the bar";
+    const perSide = plates.length > 0 ? `${plates.map(formatPlate).join(" + ")} ${unit}` : "nothing, just the bar";
     const closest =
       total < target
         ? ` That makes ${formatPlate(total)} ${unit}, the closest you can get with these plates.`

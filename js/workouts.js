@@ -1483,7 +1483,9 @@
     renderSaved();
     const burned = workout.calories ? ` · ~${UI.formatNumber(workout.calories)} cal burned` : "";
     const streak = checkedIn ? " · streak updated" : "";
-    const saved = `Workout saved: ${Units.format(workout.load, { whole: true })} load${burned}${streak}`;
+    // A bodyweight-only workout has no load worth announcing ("0 lb load").
+    const load = workout.load > 0 ? `: ${Units.format(workout.load, { whole: true })} load` : "";
+    const saved = `Workout saved${load}${burned}${streak}`;
     UI.showToast(newRecords.length > 0 ? `${recordsMessage(newRecords)} · ${saved}` : saved);
   }
 
@@ -1873,7 +1875,8 @@
               "span",
               { class: "row-meta" },
               `${UI.formatDate(workout.date)} · ${UI.plural(workout.exercises.length, "exercise")} · ` +
-                `${UI.plural(countSavedSets(workout), "set")} · ${Units.format(workout.load, { whole: true })} load` +
+                UI.plural(countSavedSets(workout), "set") +
+                (workout.load > 0 ? ` · ${Units.format(workout.load, { whole: true })} load` : "") +
                 (workout.minutes ? ` · ${workout.minutes} min` : "") +
                 (workout.calories ? ` · ~${UI.formatNumber(workout.calories)} cal` : "") +
                 (workout.rpe ? ` · RPE ${workout.rpe}` : ""),

@@ -5469,6 +5469,12 @@ body:has(> .undo-bar) .toast {
   font-weight: 800;
 }
 
+/* Last week's number was 0: a plain pill instead of the bright one. */
+.recap-change.quiet {
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+}
+
 .recap-bars {
   display: grid;
   gap: 8px;

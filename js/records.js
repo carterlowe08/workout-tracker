@@ -1,7 +1,7 @@
-// Personal records on Home: a card with the 3 newest records and a See all
-// button that opens a wall of tiles, one per lift. Weighted lifts show their
-// best estimated one-rep max; bodyweight lifts show their most reps. Tapping
-// a lift opens its history.
+// Personal records on Home: a card with the 3 newest records and, when there
+// are more, a See all button that opens a wall of tiles, one per lift.
+// Weighted lifts show their best estimated one-rep max; bodyweight lifts show
+// their most reps. Tapping a lift opens its history.
 (() => {
   const { el } = UI;
   const HOME_COUNT = 3;
@@ -15,10 +15,10 @@
   const shortDate = (dateKey) => UI.formatDate(dateKey).replace(/^\w+, /, "");
   const weightText = (pounds) => UI.formatNumber(Math.round(Units.fromPounds(pounds) * 10) / 10);
 
-  // The big number and its small label: "222" + "lb 1RM", or "18" + "reps".
+  // The big number and its small label: "222" + "lb est. 1RM", or "18" + "reps".
   function headline(record) {
     return record.kind === "weight"
-      ? { value: UI.formatNumber(Math.round(Units.fromPounds(record.best))), label: `${unit} 1RM` }
+      ? { value: UI.formatNumber(Math.round(Units.fromPounds(record.best))), label: `${unit} est. 1RM` }
       : { value: String(record.best), label: "reps" };
   }
 
@@ -137,10 +137,15 @@
       el("span", { class: "muted records-count" }, UI.plural(records.length, "lift")),
     ),
     el("div", { class: "record-wall" }, records.slice(0, HOME_COUNT).map(tile)),
-    el(
-      "button",
-      { type: "button", class: "button-secondary records-see-all", onclick: openWall },
-      `See all ${UI.plural(records.length, "record")}`,
-    ),
   );
+  // With 3 or fewer records the card already shows them all.
+  if (records.length > HOME_COUNT) {
+    card.append(
+      el(
+        "button",
+        { type: "button", class: "button-secondary records-see-all", onclick: openWall },
+        `See all ${records.length} records`,
+      ),
+    );
+  }
 })();
