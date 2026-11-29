@@ -9,14 +9,14 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Sisu" />
-    <link rel="stylesheet" href="css/styles.css?v=9f954af" />
-    <script src="js/storage.js?v=9f954af"></script>
-    <script src="js/theme.js?v=9f954af"></script>
-    <script src="js/colorMenu.js?v=9f954af"></script>
-    <script src="js/headerColor.js?v=9f954af"></script>
-    <script src="js/tileColors.js?v=9f954af"></script>
-    <script src="js/tabBarColor.js?v=9f954af"></script>
-    <script src="js/pageWipe.js?v=9f954af"></script>
+    <link rel="stylesheet" href="css/styles.css?v=d6bc488" />
+    <script src="js/storage.js?v=d6bc488"></script>
+    <script src="js/theme.js?v=d6bc488"></script>
+    <script src="js/colorMenu.js?v=d6bc488"></script>
+    <script src="js/headerColor.js?v=d6bc488"></script>
+    <script src="js/tileColors.js?v=d6bc488"></script>
+    <script src="js/tabBarColor.js?v=d6bc488"></script>
+    <script src="js/pageWipe.js?v=d6bc488"></script>
   </head>
   <body>
     <nav class="tab-bar" aria-label="Main">
@@ -39,7 +39,10 @@
       </section>
 
       <section class="card week-bars-card" aria-labelledby="week-heading">
-        <h2 id="week-heading" class="visually-hidden">Calories eaten, last 7 days</h2>
+        <div class="week-bars-top">
+          <h2 id="week-heading">Calories eaten · last 7 days</h2>
+          <p class="week-goal-key" id="week-goal-key" hidden></p>
+        </div>
         <ol class="week-bars" id="week-bars"></ol>
       </section>
 
@@ -113,6 +116,7 @@
           <p class="net-amount"><span id="net-calories">0</span> <span class="unit">kcal</span></p>
         </div>
         <p class="net-left" id="calories-left"></p>
+        <p class="macro-split-label" id="macro-split-label">Where today's calories came from</p>
         <div class="macro-split" id="macro-split" aria-hidden="true"></div>
         <ul class="macro-legend" id="macro-grid"></ul>
         <p class="note" id="goal-note"></p>
@@ -327,23 +331,23 @@
       </form>
     </dialog>
 
-    <script src="js/logic.js?v=9f954af"></script>
-    <script src="js/ui.js?v=9f954af"></script>
-    <script src="js/undo.js?v=9f954af"></script>
-    <script src="js/selectMenu.js?v=9f954af"></script>
-    <script src="js/units.js?v=9f954af"></script>
-    <script src="js/calories.js?v=9f954af"></script>
-    <script src="js/water.js?v=9f954af"></script>
-    <script src="js/weight.js?v=9f954af"></script>
-    <script src="js/foodSearch.js?v=9f954af"></script>
-    <script src="js/restaurantMenus.js?v=9f954af"></script>
-    <script src="js/diningHallMenus.js?v=9f954af"></script>
-    <script src="js/restaurants.js?v=9f954af"></script>
-    <script src="js/barcode.js?v=9f954af"></script>
-    <script src="js/mealLogic.js?v=9f954af"></script>
-    <script src="js/savedMeals.js?v=9f954af"></script>
-    <script src="js/food.js?v=9f954af"></script>
-    <script src="js/calorieBalance.js?v=9f954af"></script>
-    <script src="js/offline.js?v=9f954af"></script>
+    <script src="js/logic.js?v=d6bc488"></script>
+    <script src="js/ui.js?v=d6bc488"></script>
+    <script src="js/undo.js?v=d6bc488"></script>
+    <script src="js/selectMenu.js?v=d6bc488"></script>
+    <script src="js/units.js?v=d6bc488"></script>
+    <script src="js/calories.js?v=d6bc488"></script>
+    <script src="js/water.js?v=d6bc488"></script>
+    <script src="js/weight.js?v=d6bc488"></script>
+    <script src="js/foodSearch.js?v=d6bc488"></script>
+    <script src="js/restaurantMenus.js?v=d6bc488"></script>
+    <script src="js/diningHallMenus.js?v=d6bc488"></script>
+    <script src="js/restaurants.js?v=d6bc488"></script>
+    <script src="js/barcode.js?v=d6bc488"></script>
+    <script src="js/mealLogic.js?v=d6bc488"></script>
+    <script src="js/savedMeals.js?v=d6bc488"></script>
+    <script src="js/food.js?v=d6bc488"></script>
+    <script src="js/calorieBalance.js?v=d6bc488"></script>
+    <script src="js/offline.js?v=d6bc488"></script>
   </body>
 </html>

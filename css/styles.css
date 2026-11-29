@@ -1782,6 +1782,31 @@ input[aria-invalid="true"] {
   gap: 8px;
 }
 
+.week-bars-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.week-goal-key {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* A short dashed swatch matching the goal line. */
+.week-goal-key::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px dashed var(--text-muted);
+}
+
 .week-bar {
   display: grid;
   grid-template-rows: 70px auto;
@@ -1789,10 +1814,23 @@ input[aria-invalid="true"] {
   text-align: center;
 }
 
+.week-bar-track {
+  position: relative;
+}
+
 .week-bar-fill {
-  align-self: end;
+  position: absolute;
+  inset: auto 0 0;
   border-radius: 8px;
   background: var(--calories-tile);
+}
+
+.week-bar-goal {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  border-top: 2px dashed var(--text-muted);
+  pointer-events: none;
 }
 
 .week-bar.today .week-bar-fill {
@@ -1849,6 +1887,13 @@ input[aria-invalid="true"] {
   display: none;
 }
 
+.macro-split-label {
+  margin: 0 0 -6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
 /* Today's calories split by macro, as one bar with three colored parts. */
 .macro-split {
   display: flex;
@@ -1887,6 +1932,36 @@ input[aria-invalid="true"] {
   display: block;
   font-size: 0.8rem;
   font-weight: 700;
+}
+
+/* With goals: one row per macro, a bar filling toward its goal. */
+.macro-legend.macro-progress {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.macro-progress .macro-key {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+}
+
+.macro-progress .macro-label {
+  font-size: 0.9rem;
+}
+
+.macro-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+.macro-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
 }
 
 .macro-carbs .macro-label {

@@ -410,6 +410,19 @@ const WorkoutLogic = (() => {
     };
   }
 
+  // Each macro toward its daily goal, for a progress bar:
+  // { eaten, goal, percent (0–100, how full the bar is), over }.
+  function macroProgress(totals, goals) {
+    const progress = {};
+    for (const field of ["protein", "carbs", "fat"]) {
+      const eaten = totals[field];
+      const goal = goals[field];
+      const share = goal > 0 ? eaten / goal : eaten > 0 ? 1 : 0;
+      progress[field] = { eaten, goal, percent: Math.min(100, Math.round(share * 100)), over: eaten > goal };
+    }
+    return progress;
+  }
+
   // Activity multipliers for total daily energy use (BMR x multiplier).
   const ACTIVITY_LEVELS = {
     sedentary: { multiplier: 1.2, label: "Sedentary", description: "Little or no exercise" },
@@ -1258,6 +1271,7 @@ const WorkoutLogic = (() => {
     exerciseNote,
     withExerciseNote,
     exercisesToNote,
+    macroProgress,
     setsMissingTheBar,
     withDayRpe,
     MAX_REST_SECONDS,

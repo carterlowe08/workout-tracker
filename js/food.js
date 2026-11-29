@@ -34,7 +34,9 @@
   const calorieGoal = document.getElementById("calorie-goal");
   const caloriesLeft = document.getElementById("calories-left");
   const netCalories = document.getElementById("net-calories");
+  const weekGoalKey = document.getElementById("week-goal-key");
   const macroSplit = document.getElementById("macro-split");
+  const macroSplitLabel = document.getElementById("macro-split-label");
   const macroGrid = document.getElementById("macro-grid");
   const goalNote = document.getElementById("goal-note");
   const planLink = document.getElementById("plan-link");
@@ -104,6 +106,10 @@
       (date) => WorkoutLogic.sumNutrition(foodLog.filter((entry) => entry.date === date)).calories,
     );
     const tallest = Math.max(goals ? goals.calories : 0, ...caloriesByDay, 1);
+    // A dashed line at the daily goal, drawn across every day's bar.
+    const goalPercent = goals ? (goals.calories / tallest) * 100 : null;
+    weekGoalKey.hidden = !goals;
+    weekGoalKey.textContent = goals ? `Goal ${UI.formatNumber(goals.calories)}` : "";
     weekBars.replaceChildren(
       ...days.map((date, index) => {
         const [year, month, day] = date.split("-").map(Number);
@@ -115,11 +121,15 @@
             class: date === today ? "week-bar today" : "week-bar",
             "aria-label": `${weekday}: ${calories > 0 ? `${UI.formatNumber(calories)} kcal` : "nothing logged"}`,
           },
-          el("span", {
-            class: "week-bar-fill",
-            "aria-hidden": "true",
-            style: `height: ${calories > 0 ? Math.max((calories / tallest) * 100, 6) : 4}%`,
-          }),
+          el(
+            "span",
+            { class: "week-bar-track", "aria-hidden": "true" },
+            el("span", {
+              class: "week-bar-fill",
+              style: `height: ${calories > 0 ? Math.max((calories / tallest) * 100, 6) : 4}%`,
+            }),
+            goalPercent === null ? null : el("span", { class: "week-bar-goal", style: `bottom: ${goalPercent}%` }),
+          ),
           el("span", { class: "week-bar-day", "aria-hidden": "true" }, weekday.slice(0, 2)),
         );
       }),
@@ -134,26 +144,51 @@
   }
 
   // Net = eaten minus burned. Redrawn when the exercise log changes too.
+  // "Left to eat" is the goal minus eaten only: the plan's goal already counts
+  // your activity level, so adding workouts back could count them twice.
   function renderNet() {
     const eaten = WorkoutLogic.sumNutrition(todaysEntries()).calories;
-    netCalories.textContent = UI.formatNumber(eaten - burnedToday());
+    const burned = burnedToday();
+    netCalories.textContent = UI.formatNumber(eaten - burned);
+    if (!goals) {
+      caloriesLeft.textContent = "";
+      return;
+    }
+    const left = goals.calories - eaten;
+    const exerciseNote = burned > 0 ? " · exercise not added" : "";
+    caloriesLeft.textContent =
+      (left >= 0 ? `${UI.formatNumber(left)} kcal left to eat today` : `${UI.formatNumber(-left)} kcal over today's goal`) +
+      exerciseNote;
   }
 
-  function renderTotals() {
-    const totals = WorkoutLogic.sumNutrition(todaysEntries());
-    eatenCalories.textContent = UI.formatNumber(totals.calories);
+  // With goals: a bar per macro filling toward its goal. Without: one bar
+  // split by where today's calories came from.
+  function renderMacros(totals) {
+    macroSplitLabel.hidden = Boolean(goals);
+    macroSplit.hidden = Boolean(goals);
+    macroGrid.classList.toggle("macro-progress", Boolean(goals));
     if (goals) {
-      const left = goals.calories - totals.calories;
-      calorieGoal.textContent = `of ${UI.formatNumber(goals.calories)} kcal`;
-      caloriesLeft.textContent =
-        left >= 0 ? `${UI.formatNumber(left)} kcal left to eat today` : `${UI.formatNumber(-left)} kcal over today's goal`;
-    } else {
-      calorieGoal.textContent = "No daily goal yet";
-      caloriesLeft.textContent = "";
+      const progress = WorkoutLogic.macroProgress(totals, goals);
+      macroGrid.replaceChildren(
+        // Protein first: it's the goal most people chase.
+        ...["protein", "carbs", "fat"].map((field) => {
+          const { label } = MACROS.find((macro) => macro.field === field);
+          const { eaten, goal, percent, over } = progress[field];
+          return el(
+            "li",
+            { class: `macro-key macro-${field}` },
+            el("span", { class: "macro-label" }, label),
+            el("span", {}, `${UI.formatNumber(eaten)} / ${UI.formatNumber(goal)} g${over ? " · over" : ""}`),
+            el(
+              "span",
+              { class: "macro-track", "aria-hidden": "true" },
+              el("span", { class: `${field}-fill`, style: `width: ${percent}%` }),
+            ),
+          );
+        }),
+      );
+      return;
     }
-    renderNet();
-
-    // The bar splits today's calories by where they came from (carbs, fat, protein).
     const percents = WorkoutLogic.macroPercents(totals);
     macroSplit.replaceChildren(
       ...MACROS.filter(({ field }) => percents[field] > 0).map(({ field }) =>
@@ -166,10 +201,18 @@
           "li",
           { class: `macro-key macro-${field}` },
           el("span", { class: "macro-label" }, label),
-          `${UI.formatNumber(totals[field])}${goals ? ` / ${UI.formatNumber(goals[field])}` : ""} g`,
+          `${UI.formatNumber(totals[field])} g`,
         ),
       ),
     );
+  }
+
+  function renderTotals() {
+    const totals = WorkoutLogic.sumNutrition(todaysEntries());
+    eatenCalories.textContent = UI.formatNumber(totals.calories);
+    calorieGoal.textContent = goals ? `of ${UI.formatNumber(goals.calories)} kcal` : "No daily goal yet";
+    renderNet();
+    renderMacros(totals);
     goalNote.hidden = Boolean(goals);
     goalNote.replaceChildren(
       "No daily goals yet. ",
