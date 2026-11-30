@@ -1665,6 +1665,13 @@
 
   // Saves every day of a quiz plan as a routine (with last time's weights),
   // replacing routines that have the same names once the person agrees.
+  // A quiz plan's rest times (2:30 for heavy strength lifts, 1:00 for fat loss).
+  function applyPlanRests(plan) {
+    for (const [exerciseName, seconds] of Object.entries(plan.rests)) {
+      RestTimer.saveSeconds(exerciseName, seconds);
+    }
+  }
+
   async function savePlanRoutines(plan) {
     const newRoutines = plan.days.map(premadeDayAsRoutine);
     const newNames = new Set(newRoutines.map((routine) => routine.name.toLowerCase()));
@@ -1681,6 +1688,7 @@
       return false;
     }
     routines = updated;
+    applyPlanRests(plan);
     renderRoutines();
     showRoutineTab("mine");
     UI.showToast(`Saved ${UI.plural(newRoutines.length, "routine")} from ${plan.program}`);
@@ -1968,7 +1976,10 @@
   premadeTab.addEventListener("click", () => showRoutineTab("premade"));
   document.getElementById("quiz-open").addEventListener("click", () =>
     ProgramQuizSheet.open({
-      onStart: (plan) => startRoutine(premadeDayAsRoutine(plan.days[0])),
+      onStart: (plan) => {
+        applyPlanRests(plan);
+        startRoutine(premadeDayAsRoutine(plan.days[0]));
+      },
       onSave: savePlanRoutines,
     }),
   );

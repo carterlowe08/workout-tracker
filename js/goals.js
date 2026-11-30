@@ -518,7 +518,19 @@
   document.body.append(sheet);
 
   function freshDraft() {
-    return { kind: "lift", name: "", measure: "weight", distanceUnit: "mi", start: "", target: "", weeks: 8, endDate: "" };
+    return {
+      kind: "lift",
+      name: "",
+      measure: "weight",
+      distanceUnit: "mi",
+      start: "",
+      target: "",
+      weeks: 8,
+      endDate: "",
+      // "name|measure" once "Where are you now?" was filled from logged sets.
+      prefilledFor: "",
+      prefillSource: "",
+    };
   }
 
   function draftGoal() {
@@ -554,6 +566,10 @@
   }
 
   function pick(name) {
+    // A start filled in from another exercise's sets no longer fits.
+    if (name !== draft.name && draft.prefillSource) {
+      Object.assign(draft, { start: "", prefillSource: "" });
+    }
     draft.name = name;
     step += 1;
     showStep();
@@ -683,7 +699,31 @@
     return parts;
   }
 
+  // A lift's start comes from its best logged set in the last 8 weeks, once
+  // per exercise and measure, so clearing the box doesn't bring it back.
+  function prefillStart() {
+    const key = `${draft.name}|${draft.measure}`;
+    if (draft.kind !== "lift" || draft.prefilledFor === key || draft.start !== "") {
+      return;
+    }
+    draft.prefilledFor = key;
+    draft.prefillSource = "";
+    if (!["weight", "reps"].includes(draft.measure)) {
+      return;
+    }
+    const best = GoalLogic.recentBest(draft.name, draft.measure, Store.read(KEYS.workouts, []), today);
+    if (!best) {
+      return;
+    }
+    const value = draft.measure === "weight" ? Math.round(Units.fromPounds(best.value) * 10) / 10 : best.value;
+    draft.start = String(value);
+    draft.prefillSource = `From your ${UI.formatDate(best.date).replace(/^\w+, /, "")} workout, your best set in the last 8 weeks.`;
+  }
+
   function numberStep(key) {
+    if (key === "start") {
+      prefillStart();
+    }
     const input = el("input", {
       type: "text",
       inputmode: "decimal",
@@ -694,6 +734,10 @@
     });
     input.addEventListener("input", () => {
       draft[key] = input.value;
+      if (key === "start") {
+        draft.prefillSource = "";
+        source.hidden = true;
+      }
       input.removeAttribute("aria-invalid");
       body.querySelector("#goal-step-error").textContent = "";
     });
@@ -703,6 +747,7 @@
         next();
       }
     });
+    const source = el("p", { class: "field-hint goal-prefill-source", hidden: !(key === "start" && draft.prefillSource) }, draft.prefillSource);
     const hint =
       key === "start"
         ? NOW_HINTS[draft.measure]
@@ -710,6 +755,7 @@
     return [
       el("label", { class: "visually-hidden", for: "goal-number" }, key === "start" ? "Where you are now" : "Your goal"),
       el("div", { class: "unit-input" }, input, el("span", {}, unitOf(draft))),
+      source,
       el("p", { class: "field-hint" }, hint),
       errorSlot(),
     ];

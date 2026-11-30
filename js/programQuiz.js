@@ -12,6 +12,8 @@
 //    Sets of 5 or fewer stay as written, since those are the heavy main lifts.
 // 5. Time trims or adds work: 45 min keeps the first 4 exercises of each day;
 //    90 min adds a set to each day's first 2 exercises.
+// 6. Rest follows the goal: strength sets the heavy lifts' rest timers to
+//    2:30, fat loss sets every lift's to 1:00. Notes describe only what changed.
 const ProgramQuiz = (() => {
   const GOALS = {
     strength: "get stronger",
@@ -38,6 +40,8 @@ const ProgramQuiz = (() => {
   // New lifters recover best on 4 days or fewer.
   const NEW_LIFTER_MAX_DAYS = 4;
   const ADVANCED_ONLY = ["Arnold Split", "5/3/1", "Bro Split"];
+  const STRENGTH_REST_SECONDS = 150;
+  const FAT_LOSS_REST_SECONDS = 60;
 
   function program(name) {
     const found = PREMADE_PROGRAMS.find((item) => item.name === name);
@@ -130,8 +134,22 @@ const ProgramQuiz = (() => {
     return `You want to ${goal} with ${daysUsed} ${plural} a week: ${why}.`;
   }
 
-  // Notes about how the plan was changed to fit the answers.
-  function notesFor(name, answers) {
+  // Rest timer seconds to set per exercise name, for the goal.
+  function restTimes(days, goal) {
+    const rests = {};
+    for (const exercise of days.flatMap((day) => day.exercises)) {
+      if (goal === "strength" && exercise.reps <= HEAVY_REPS) {
+        rests[exercise.name] = STRENGTH_REST_SECONDS;
+      } else if (goal === "fatLoss") {
+        rests[exercise.name] = FAT_LOSS_REST_SECONDS;
+      }
+    }
+    return rests;
+  }
+
+  // Notes about how the plan was changed to fit the answers. `original` is
+  // the program's days before tailoring, `rests` what restTimes set.
+  function notesFor(name, answers, original, rests) {
     const notes = [];
     if (answers.experience === "new" && answers.days > NEW_LIFTER_MAX_DAYS) {
       notes.push(`New lifters recover best on ${NEW_LIFTER_MAX_DAYS} days a week or fewer, so this plan uses ${NEW_LIFTER_MAX_DAYS}. Use the other days for walks or cardio.`);
@@ -148,14 +166,29 @@ const ProgramQuiz = (() => {
     if (name === "Arnold Split") {
       notes.push("Run the three days twice a week, with one day off.");
     }
+    const restSet = Object.keys(rests).length > 0;
+    const repsChanged = original.some((day) =>
+      day.exercises.some((exercise) => adjustReps(exercise.reps, answers.goal) !== exercise.reps),
+    );
     if (answers.goal === "strength") {
-      notes.push("Higher-rep sets were cut by 2 reps so you can go heavier. Rest 2–3 minutes between heavy sets.");
+      const repsNote = repsChanged ? "Higher-rep sets were cut by 2 reps so you can go heavier. " : "";
+      const restNote = restSet ? "Rest timers are set to 2:30 for the heavy lifts (5 reps or fewer)." : "";
+      if (repsNote || restNote) {
+        notes.push(`${repsNote}${restNote}`.trim());
+      }
     }
     if (answers.goal === "fatLoss") {
-      notes.push("Higher-rep sets got 3 more reps. Keep rests short (about 60 seconds) to burn more.");
+      notes.push(
+        `${repsChanged ? "Higher-rep sets got 3 more reps. " : ""}Rest timers are set to 1:00 to keep you moving.`,
+      );
     }
-    if (answers.minutes === 45) {
-      notes.push("To fit 45 minutes, each day keeps its first 4 exercises.");
+    const trimmed = original.filter((day) => day.exercises.length > SHORT_WORKOUT_EXERCISES).length;
+    if (answers.minutes === 45 && trimmed > 0) {
+      notes.push(
+        trimmed === original.length
+          ? `To fit 45 minutes, each day keeps its first ${SHORT_WORKOUT_EXERCISES} exercises.`
+          : `To fit 45 minutes, days with more than ${SHORT_WORKOUT_EXERCISES} exercises keep their first ${SHORT_WORKOUT_EXERCISES}.`,
+      );
     }
     if (answers.minutes === 90) {
       notes.push("With 90 minutes, each day's first 2 exercises get an extra set.");
@@ -174,14 +207,18 @@ const ProgramQuiz = (() => {
     const pickName = firstSuitable([first, second, ...FALLBACK_ORDER], answers, null);
     const runnerUpName = firstSuitable([second, first, ...FALLBACK_ORDER], answers, pickName);
     const picked = program(pickName);
+    const days = picked.days.map((day) => tailorDay(day, answers));
+    const rests = restTimes(days, answers.goal);
     return {
       program: pickName,
       description: picked.description,
       reason: reasonFor(pickName, answers, daysUsed),
       runnerUp: runnerUpName,
       daysUsed,
-      notes: notesFor(pickName, answers),
-      days: picked.days.map((day) => tailorDay(day, answers)),
+      notes: notesFor(pickName, answers, picked.days, rests),
+      days,
+      // { exerciseName: seconds } for the rest timer; empty for other goals.
+      rests,
     };
   }
 

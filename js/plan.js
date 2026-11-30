@@ -217,6 +217,24 @@
     activitySelect.value = answers.activity;
   }
 
+  // The latest weigh-in is the freshest weight the app knows, so it fills the
+  // box (over an older answer), with a line saying where it came from.
+  function fillLatestWeighIn() {
+    const log = Store.read(KEYS.weightLog, []);
+    const latest = log[log.length - 1];
+    if (!latest) {
+      return;
+    }
+    const weightInput = byId("weight");
+    const source = byId("weight-source");
+    weightInput.value = Units.fromPounds(latest.pounds);
+    source.textContent = `From your ${UI.formatDate(latest.date).replace(/^\w+, /, "")} weigh-in`;
+    source.hidden = false;
+    weightInput.addEventListener("input", () => {
+      source.hidden = true;
+    });
+  }
+
   document.querySelectorAll(".weight-unit-label").forEach((label) => {
     label.textContent = unit;
   });
@@ -238,6 +256,7 @@
   activitySelect.value = "moderate";
   activitySelect.addEventListener("change", showActivityDetail);
   restoreAnswers();
+  fillLatestWeighIn();
   showActivityDetail();
   const savedGoals = Store.read(KEYS.nutritionGoals, null);
   if (savedGoals) {

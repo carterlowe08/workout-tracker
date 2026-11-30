@@ -202,6 +202,18 @@ const GoalLogic = (() => {
     return [...bestByDay].map(([date, value]) => ({ date, value, logged: true }));
   }
 
+  // Where a new lift goal starts: the heaviest weight (pounds) or most reps in
+  // one set of this exercise over the last `days` days, as { date, value }
+  // (the newest day on a tie), or null if none was logged.
+  const RECENT_BEST_DAYS = 56;
+  function recentBest(name, measure, workouts, todayKey, days = RECENT_BEST_DAYS) {
+    const lookback = { kind: "lift", name, measure, start: 0, target: 1, startDate: addDays(todayKey, -(days - 1)) };
+    return loggedBests(lookback, workouts, todayKey).reduce(
+      (best, day) => (!best || day.value > best.value || (day.value === best.value && day.date > best.date) ? day : best),
+      null,
+    );
+  }
+
   // The goal with its logged sets added to the typed updates, oldest first.
   // On a day with both, the better number counts. Only for showing: saved
   // goals keep just the typed updates, so deleting a workout takes its set away.
@@ -453,6 +465,7 @@ const GoalLogic = (() => {
     recordUpdate,
     latest,
     loggedBests,
+    recentBest,
     withLoggedSets,
     current,
     editProblems,

@@ -265,5 +265,16 @@ const RestTimer = (() => {
     stop();
   }
 
-  return { start, stop, renameExercise, followReorder, secondsFor, countdownAfter, stopIfNotShown, openPicker, connect };
+  return {
+    start,
+    stop,
+    renameExercise,
+    followReorder,
+    secondsFor,
+    saveSeconds,
+    countdownAfter,
+    stopIfNotShown,
+    openPicker,
+    connect,
+  };
 })();
